@@ -1,0 +1,2 @@
+# Opzionale: solo per esempi/07_braket_locale.py
+amazon-braket-sdk>=1.80
