@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Programmare un computer quantistico</title>
 <meta name="claude:search" content="Corso divulgativo interattivo in italiano sulla programmazione dei computer quantistici, diviso in sei lezioni con argomenti. Si muovono qubit sulla sfera di Bloch, si applicano gate, si misura, si prova l'entanglement e l'algoritmo di Grover con animazioni. Pagina con fasce blu, testo chiaro e grafici animati, simile a un tutorial o a un libro interattivo.">
 <meta name="description" content="Corso divulgativo interattivo: qubit, gate, entanglement, Grover, rumore e primo programma in Qiskit.">
@@ -137,7 +139,7 @@ footer button{color:#fff;border-color:rgba(255,255,255,.6)}
 dialog{max-width:560px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:22px}
 dialog::backdrop{background:rgba(5,8,25,.55)}
 dialog h3{margin-bottom:12px}
-.consent{position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:20}
+.consent{position:fixed;padding-right:52px!important;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:20}
 .consent[hidden]{display:none}
 label.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 label.sw input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
@@ -408,9 +410,10 @@ label.sw input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
 </dialog>
 
 <div class="consent" id="consent" hidden role="dialog" aria-labelledby="cTitle">
+  <button id="cX" aria-label="Chiudi e rifiuta i servizi opzionali" style="position:absolute;top:8px;right:8px;min-height:40px;width:40px;padding:0;border:0">✕</button>
   <b id="cTitle">Cookie e servizi opzionali</b>
   <p class="note" style="margin:6px 0 12px">Usiamo solo ciò che serve al funzionamento della pagina. I servizi opzionali restano disattivati finché non scegli.</p>
-  <div class="row"><button id="cRej">Rifiuta</button><button id="cPref">Preferenze</button><button class="main" id="cAcc">Accetta tutti</button></div>
+  <div class="row"><button id="cRej">Rifiuta</button><button id="cPref">Preferenze</button><button id="cAcc">Accetta tutti</button></div>
 </div>
 
 <script src="vendor/anime.umd.min.js"></script>
@@ -687,6 +690,9 @@ const ex = [
 ];
 $('ex').innerHTML = ex.map(e => `<li><a href="${repo}${e[0]}"><code>${e[0]}</code></a><span>${e[1]}</span></li>`).join('');
 
+/* external links: no opener, no referrer */
+document.querySelectorAll('a[href^="http"]').forEach(a => a.rel = 'noopener noreferrer');
+
 /* ---------- entrance animations ---------- */
 if (A && !RM) {
   const tops = [...document.querySelectorAll('.topic, section.lesson h2, section.lesson .intro')];
@@ -714,6 +720,7 @@ if (OPTIONAL.length && !choice) $('consent').hidden = false; else apply(choice);
 const decide = all => { const c = {}; OPTIONAL.forEach(s => c[s.id] = all); save(c); $('consent').hidden = true; apply(c); };
 $('cAcc').addEventListener('click', () => decide(true));
 $('cRej').addEventListener('click', () => decide(false));
+$('cX').addEventListener('click', () => decide(false)); // closing = rejecting (Garante, linee guida 2021)
 const openPriv = () => { const c = read() || {}; OPTIONAL.forEach(s => $('opt-' + s.id).checked = !!c[s.id]); $('privacySave').textContent = OPTIONAL.length ? 'Salva preferenze' : 'Chiudi'; $('privacy').showModal(); };
 $('cPref').addEventListener('click', openPriv);
 $('privacyOpen').addEventListener('click', openPriv);
