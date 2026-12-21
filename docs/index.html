@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmare un computer quantistico</title>
+<meta name="claude:search" content="Corso divulgativo interattivo in italiano sulla programmazione dei computer quantistici, diviso in sei lezioni con argomenti. Si muovono qubit sulla sfera di Bloch, si applicano gate, si misura, si prova l'entanglement e l'algoritmo di Grover con animazioni. Pagina con fasce blu, testo chiaro e grafici animati, simile a un tutorial o a un libro interattivo.">
+<meta name="description" content="Corso divulgativo interattivo: qubit, gate, entanglement, Grover, rumore e primo programma in Qiskit.">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1020);--ink:light-dark(#14161f,#eceefa);--mute:light-dark(#545a6e,#a7adc6);
+--blue:light-dark(#2340d9,#7086ff);--band:light-dark(#2340d9,#1a2a8f);--pale:light-dark(#eef1ff,#161b36);
+--line:light-dark(#c9cfe6,#343b62);--hot:light-dark(#e8452a,#ff7a5c);--card:light-dark(#ffffff,#121630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.92em}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+/* hero */
+header.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:40px 32px;min-height:min(78vh,640px)}
+.hero p{font-size:18px;color:#dfe4ff}
+.hero .bloch{width:100%;max-width:470px;justify-self:center}
+.hero ol{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hero ol a{display:block;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:600}
+.hero ol a:hover{background:rgba(255,255,255,.2)}
+.hero ol small{display:block;font-weight:400;color:#cdd4ff;font-size:13.5px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .bloch{max-width:340px;order:-1}}
+/* nav */
+nav.lessons{border-bottom:1px solid var(--line);background:var(--bg)}
+nav.lessons .scroll{display:flex;gap:4px;padding:8px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav.lessons a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav.lessons a.on{background:var(--pale);color:var(--blue)}
+@media(min-width:900px){nav.lessons{position:sticky;top:0;z-index:5}}
+/* lessons */
+section.lesson{padding:56px 0 24px;border-bottom:1px solid var(--line)}
+section.lesson:nth-of-type(even){background:var(--pale)}
+.tag{color:var(--blue);font-weight:600;margin-bottom:8px}
+.intro{font-size:18px;color:var(--mute);margin-top:12px}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding:36px 0}
+.topic+.topic{border-top:1px dashed var(--line)}
+.topic.text{grid-template-columns:minmax(0,1fr)}
+@media(max-width:820px){.topic{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:12px}
+.note{font-size:14px;color:var(--mute)}
+.ket{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600}
+.big{font-size:34px;font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1}
+/* bloch svg */
+.bloch .sph{fill:none;stroke:var(--line);stroke-width:1.2}
+.bloch .eqb{stroke-dasharray:4 5}
+.bloch .ax{stroke:var(--line);stroke-dasharray:2 4}
+.bloch .lbl{fill:var(--mute);font:600 14px "Space Grotesk",Inter,sans-serif}
+.bloch .vec{stroke:var(--hot);stroke-width:3.5;stroke-linecap:round}
+.bloch .head{fill:var(--hot)}
+.bloch .drop{stroke:var(--hot);stroke-dasharray:3 4;opacity:.7}
+.bloch .trail{fill:none;stroke:var(--hot);stroke-width:1.5;opacity:.45}
+.hero .bloch .sph,.hero .bloch .ax{stroke:rgba(255,255,255,.45)}
+.hero .bloch .lbl{fill:#fff}
+.hero .bloch .vec,.hero .bloch .drop,.hero .bloch .trail{stroke:#ffd25a}.hero .bloch .head{fill:#ffd25a}
+.prob{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:var(--pale);overflow:hidden}
+section.lesson:nth-of-type(even) .bar{background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:7px}
+.bar i.one{background:var(--hot)}
+/* measure grid */
+.grid100{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:14px 0}
+.grid100 span{aspect-ratio:1;border-radius:3px;background:var(--pale);font-size:10px;display:grid;place-items:center;color:#fff;font-weight:600}
+.grid100 span.z{background:var(--blue)}.grid100 span.u{background:var(--hot)}
+/* gates */
+.hist{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:10px}
+.hist span{padding:4px 10px;border-radius:6px;background:var(--pale);font-weight:600;font-size:14px}
+/* bell */
+.circuit{width:100%;height:auto}
+.circuit .w{stroke:var(--ink);stroke-width:1.5}
+.circuit .g{fill:var(--card);stroke:var(--blue);stroke-width:2}
+.circuit text{fill:var(--ink);font:600 16px "Space Grotesk",Inter,sans-serif}
+.circuit .pulse{fill:var(--hot)}
+.circuit .dim{opacity:.15}
+.pairs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:12px}
+.pairs span{padding:6px 0;text-align:center;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--pale)}
+.pairs span.same{background:var(--blue);color:#fff}.pairs span.diff{background:var(--hot);color:#fff}
+@media(max-width:480px){.pairs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* grover */
+.amps{position:relative;height:240px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.amps .zero{position:absolute;left:0;right:0;top:50%;border-top:1.5px solid var(--ink);opacity:.5}
+.amps .mean{position:absolute;left:0;right:0;border-top:2px dashed var(--hot);opacity:0;pointer-events:none}
+.amps button{position:relative;height:100%;padding:0;border:0;border-radius:0;background:none;min-height:0}
+.amps button i{position:absolute;left:12%;right:12%;background:var(--blue);border-radius:4px}
+.amps button.mk i{background:var(--hot)}
+.amps button:hover i{filter:brightness(1.15)}
+.ticks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;text-align:center;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.ticks .mk{color:var(--hot)}
+/* noise */
+.nrows{display:grid;gap:8px;margin-top:12px}
+/* pipeline */
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pipe li{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.pipe li b{display:block;font-family:"Space Grotesk",Inter,sans-serif}
+.pipe li small{color:var(--mute);font-size:13.5px;display:block;line-height:1.4}
+.pipe li.on{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.pipe li.qpu.on{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot)}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.svc article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.svc h4{margin:0 0 4px;font:600 19px "Space Grotesk",Inter,sans-serif}
+.svc .big{color:var(--blue);margin:8px 0 4px}
+.svc p{font-size:15px;margin:0}
+/* code */
+.codebox{position:relative;background:#0f1330;color:#e7eaff;border-radius:14px;padding:18px;font-size:14px;line-height:1.55}
+.codebox pre{margin:0}
+.codebox button{position:absolute;top:10px;right:10px;color:#fff;border-color:rgba(255,255,255,.5);min-height:36px}
+.codebox .c{color:#94a0d8}
+.ex{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ex li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.ex li{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* footer, privacy */
+footer{background:var(--band);color:#dfe4ff;padding:36px 0;font-size:15px}
+footer a{color:#fff}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+footer h4{margin:0 0 8px;color:#fff;font:600 17px "Space Grotesk",Inter,sans-serif}
+footer button{color:#fff;border-color:rgba(255,255,255,.6)}
+dialog{max-width:560px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(5,8,25,.55)}
+dialog h3{margin-bottom:12px}
+.consent{position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:20}
+.consent[hidden]{display:none}
+label.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+label.sw input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Programmare un computer quantistico</h1>
+      <p style="margin-top:16px">Un corso in sei lezioni per capire come si comanda un processore a qubit: muovi gli stati, applica i gate, misura, e arriva a scrivere il tuo primo programma da eseguire su hardware reale.</p>
+      <ol id="toc"></ol>
+    </div>
+    <svg class="bloch" id="heroBloch" role="img" aria-label="Sfera di Bloch con un qubit che ruota"></svg>
+  </div>
+</header>
+
+<nav class="lessons" aria-label="Lezioni"><div class="scroll" id="nav"></div></nav>
+
+<main>
+
+<!-- LEZIONE 1 -->
+<section class="lesson" id="lezione-1">
+  <div class="wrap">
+    <div class="tag">Lezione 1</div>
+    <h2>Il qubit</h2>
+    <p class="intro">Un bit vale 0 oppure 1. Un qubit è una freccia che può puntare in qualsiasi direzione su una sfera: solo quando lo misuri diventa 0 o 1.</p>
+
+    <div class="topic">
+      <div>
+        <h3>La sfera di Bloch</h3>
+        <p>Il polo nord è lo stato <span class="ket">|0⟩</span>, il polo sud è <span class="ket">|1⟩</span>. Ogni altro punto è una <b>sovrapposizione</b>: α|0⟩ + β|1⟩.</p>
+        <p>L'angolo θ (dall'alto) decide le probabilità di misura. L'angolo φ (attorno all'asse) è la <b>fase</b>: non cambia le probabilità, ma conta quando gli stati interferiscono.</p>
+        <p class="note">Muovi i cursori: la freccia segue, e sotto vedi ampiezze e probabilità.</p>
+      </div>
+      <div class="lab">
+        <svg class="bloch" id="b1" role="img" aria-label="Sfera di Bloch interattiva" style="max-width:320px;display:block;margin:0 auto"></svg>
+        <div class="row"><label for="th" style="width:5.5em">θ = <span id="thv">60°</span></label><input type="range" id="th" min="0" max="180" value="60" style="flex:1"></div>
+        <div class="row"><label for="ph" style="width:5.5em">φ = <span id="phv">0°</span></label><input type="range" id="ph" min="0" max="359" value="0" style="flex:1"></div>
+        <p class="note" style="margin-top:10px" id="amp"></p>
+        <div class="prob"><span class="ket">|0⟩</span><div class="bar"><i id="p0b"></i></div><span id="p0">75%</span></div>
+        <div class="prob" style="margin-top:6px"><span class="ket">|1⟩</span><div class="bar"><i class="one" id="p1b"></i></div><span id="p1">25%</span></div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div>
+        <h3>La misura</h3>
+        <p>Misurare fa <b>collassare</b> il qubit: ottieni 0 o 1 a caso, con le probabilità viste sopra, e la sovrapposizione è persa.</p>
+        <p>Per questo un programma quantistico si esegue molte volte. Ogni ripetizione si chiama <b>shot</b>: dai conteggi si ricostruiscono le probabilità.</p>
+        <p class="note">Il pulsante usa lo stato che hai impostato nella sfera qui sopra.</p>
+      </div>
+      <div class="lab">
+        <div class="row"><button class="main" id="mrun">Misura 100 volte</button><span class="note" id="mstate"></span></div>
+        <div class="grid100" id="mgrid" aria-hidden="true"></div>
+        <div class="prob"><span class="ket">0</span><div class="bar"><i id="m0b"></i></div><span id="m0">0</span></div>
+        <div class="prob" style="margin-top:6px"><span class="ket">1</span><div class="bar"><i class="one" id="m1b"></i></div><span id="m1">0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEZIONE 2 -->
+<section class="lesson" id="lezione-2">
+  <div class="wrap">
+    <div class="tag">Lezione 2</div>
+    <h2>I gate quantistici</h2>
+    <p class="intro">I gate sono le istruzioni di un programma quantistico. Ognuno ruota la freccia del qubit attorno a un asse della sfera, ed è sempre reversibile.</p>
+
+    <div class="topic">
+      <div>
+        <h3>Gate come rotazioni</h3>
+        <p><b>X</b> è il NOT: mezzo giro attorno all'asse x, scambia |0⟩ e |1⟩. <b>Z</b> gira attorno all'asse verticale e cambia solo la fase. <b>H</b> (Hadamard) porta |0⟩ all'equatore, nello stato |+⟩: la sovrapposizione 50 e 50.</p>
+        <p><b>S</b> è un quarto di giro attorno a z. Prova la sequenza <b>H, Z, H</b>: ottieni lo stesso effetto di X.</p>
+      </div>
+      <div class="lab">
+        <svg class="bloch" id="b2" role="img" aria-label="Sfera di Bloch con gate" style="max-width:320px;display:block;margin:0 auto"></svg>
+        <div class="row" style="justify-content:center">
+          <button data-g="X">X</button><button data-g="Y">Y</button><button data-g="Z">Z</button><button data-g="H">H</button><button data-g="S">S</button><button id="greset">Ricomincia</button>
+        </div>
+        <p style="margin:12px 0 0;text-align:center">Stato: <span class="ket" id="gstate">|0⟩</span></p>
+        <div class="hist" id="ghist" aria-label="Gate applicati"></div>
+      </div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Leggere un circuito</h3>
+        <p>Un circuito si legge da sinistra a destra come uno spartito: una riga orizzontale per ogni qubit, i gate nell'ordine in cui vengono applicati, e alla fine il simbolo del misuratore. Tutti i qubit partono da |0⟩.</p>
+        <p>Il numero di colonne di gate in sequenza è la <b>profondità</b>. Sull'hardware di oggi conta molto: più il circuito è profondo, più rumore accumula prima di finire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEZIONE 3 -->
+<section class="lesson" id="lezione-3">
+  <div class="wrap">
+    <div class="tag">Lezione 3</div>
+    <h2>Entanglement</h2>
+    <p class="intro">Due qubit possono essere legati in modo che il loro stato non si possa più descrivere separatamente. È la risorsa che rende i computer quantistici diversi.</p>
+
+    <div class="topic">
+      <div>
+        <h3>Lo stato di Bell</h3>
+        <p>Con due gate soltanto, H sul primo qubit e CNOT dal primo al secondo, ottieni lo stato (|00⟩ + |11⟩)/√2.</p>
+        <p>Ogni singolo qubit dà 0 o 1 a caso, ma i due risultati coincidono <b>sempre</b>. Togli il CNOT e la correlazione sparisce: il secondo qubit resta fermo a 0.</p>
+      </div>
+      <div class="lab">
+        <svg class="circuit" id="bell" viewBox="0 0 520 160" role="img" aria-label="Circuito di Bell: H sul qubit 0, CNOT da 0 a 1, misura"></svg>
+        <div class="row" style="margin-top:8px">
+          <button class="main" id="brun">Esegui 20 shot</button>
+          <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="bnocx" style="width:20px;height:20px;accent-color:var(--blue)"> Togli il CNOT</label>
+        </div>
+        <div class="pairs" id="bpairs" aria-live="polite"></div>
+        <p class="note" id="bsum" style="margin-top:10px">Ogni casella mostra i bit q0 q1 di uno shot.</p>
+      </div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Correlazione, non comunicazione</h3>
+        <p>Se separi i due qubit e ne misuri uno, sai subito cosa uscirà dall'altro. Però non puoi scegliere il risultato: esce a caso. Quindi l'entanglement non trasmette messaggi più veloci della luce.</p>
+        <p>Serve invece come carburante: il teletrasporto quantistico, la correzione degli errori e quasi tutti gli algoritmi utili usano qubit entangled.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEZIONE 4 -->
+<section class="lesson" id="lezione-4">
+  <div class="wrap">
+    <div class="tag">Lezione 4</div>
+    <h2>Interferenza e l'algoritmo di Grover</h2>
+    <p class="intro">Un computer quantistico non prova tutte le risposte in parallelo. Manipola le ampiezze in modo che quelle sbagliate si cancellino e quella giusta cresca.</p>
+
+    <div class="topic">
+      <div>
+        <h3>Ampiezze che si rinforzano</h3>
+        <p>Con 3 qubit ci sono 8 risposte possibili. All'inizio H le mette tutte con la stessa ampiezza. Una risposta è quella cercata (in arancione: clicca una barra per cambiarla).</p>
+        <p>L'<b>oracolo</b> capovolge il segno della risposta giusta. La <b>diffusione</b> riflette ogni ampiezza attorno alla media (la linea tratteggiata): la barra capovolta diventa la più alta.</p>
+        <p>La probabilità di misurare una risposta è il quadrato della sua ampiezza.</p>
+      </div>
+      <div class="lab">
+        <div class="amps" id="amps"><div class="zero"></div><div class="mean" id="mean"></div></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="row" style="margin-top:14px">
+          <button id="gor">Oracolo</button><button id="gdi">Diffusione</button><button class="main" id="gstep">Iterazione completa</button><button id="grs">Ricomincia</button>
+        </div>
+        <p style="margin:12px 0 0">Probabilità di trovare <span class="ket" id="gmk">101</span>: <span class="big" id="gp" style="font-size:26px">12,5%</span> <span class="note" id="git">iterazioni: 0</span></p>
+      </div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Quante iterazioni servono</h3>
+        <p>Su N possibilità servono circa (π/4)·√N iterazioni: con 8 elementi ne bastano 2 per arrivare al 94,5%. Una ricerca classica ne richiede in media N/2. Con un milione di elementi sono circa 785 passi contro 500.000.</p>
+        <p>Prova a fare una terza iterazione: la probabilità scende. Le ampiezze ruotano, e se si esagera si supera il bersaglio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEZIONE 5 -->
+<section class="lesson" id="lezione-5">
+  <div class="wrap">
+    <div class="tag">Lezione 5</div>
+    <h2>L'hardware reale</h2>
+    <p class="intro">I processori di oggi hanno da decine a oltre cento qubit, ma sono rumorosi. Si usano attraverso il cloud: il tuo codice resta su un computer normale e invia i circuiti al processore.</p>
+
+    <div class="topic">
+      <div>
+        <h3>Rumore e decoerenza</h3>
+        <p>I qubit perdono informazione in microsecondi o millisecondi, e ogni gate sbaglia un poco: sui processori attuali un gate a due qubit ha un errore tipico tra lo 0,1% e l'1%. Anche la lettura finale può sbagliare.</p>
+        <p>Sposta il cursore per vedere come il rumore sporca lo stato di Bell: compaiono 01 e 10, che in teoria non dovrebbero mai uscire.</p>
+      </div>
+      <div class="lab">
+        <div class="row"><label for="nz" style="width:9em">Errore: <span id="nzv">5%</span></label><input type="range" id="nz" min="0" max="50" value="5" style="flex:1"></div>
+        <div class="nrows" id="nrows"></div>
+        <p class="note" style="margin-top:12px">Modello semplificato: con probabilità pari all'errore uno dei due bit si capovolge.</p>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div>
+        <h3>Dal codice al processore</h3>
+        <p>Il processore quantistico è un solo passo del flusso. Prima il circuito viene simulato in locale, poi il <b>transpiler</b> lo riscrive nei gate nativi del chip e lo adatta ai collegamenti tra i suoi qubit.</p>
+        <p>Il job entra in coda e, quando tocca a lui, il chip esegue tutti gli shot in pochi secondi. Tornano i conteggi.</p>
+        <p>Negli algoritmi <b>ibridi</b> (VQE, QAOA) un ottimizzatore classico legge i conteggi, cambia gli angoli dei gate e rimanda il circuito, finché il risultato non migliora più.</p>
+      </div>
+      <div class="lab">
+        <ol class="pipe" id="pipe"></ol>
+        <div class="row" style="margin-top:14px"><button class="main" id="prun">Invia un job</button><span class="note" id="pstat" aria-live="polite"></span></div>
+      </div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Dove trovare un vero processore</h3>
+        <p>Tre servizi danno accesso a hardware reale. Prezzi verificati a dicembre 2026, possono cambiare.</p>
+        <div class="svc" id="svc"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEZIONE 6 -->
+<section class="lesson" id="lezione-6">
+  <div class="wrap">
+    <div class="tag">Lezione 6</div>
+    <h2>Il primo programma</h2>
+    <p class="intro">Si programma in Python con un SDK come Qiskit. Lo stesso codice gira sul simulatore del tuo computer e, cambiando poche righe, su un processore IBM.</p>
+
+    <div class="topic">
+      <div>
+        <h3>Lo stato di Bell in Qiskit</h3>
+        <p>Installa con <code>pip install qiskit qiskit-ibm-runtime</code>. Il codice costruisce il circuito della lezione 3, lo simula, poi lo transpila e lo invia al processore IBM meno occupato.</p>
+        <p>Il piano Open di IBM Quantum è gratuito e offre fino a 10 minuti di processore ogni 28 giorni: questo job ne usa pochi secondi.</p>
+      </div>
+      <div class="codebox"><button id="copy">Copia</button><pre id="code"></pre></div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Gli esempi del repository</h3>
+        <p>Ogni lezione ha un esempio eseguibile e testato nel repository del progetto.</p>
+        <ul class="ex" id="ex"></ul>
+      </div>
+    </div>
+
+    <div class="topic text">
+      <div>
+        <h3>Come continuare</h3>
+        <p>I corsi gratuiti di <a href="https://quantum.cloud.ibm.com/learning">IBM Quantum Learning</a> partono dalle basi matematiche e arrivano agli algoritmi. Il <a href="https://pennylane.ai/codebook">PennyLane Codebook</a> si fa nel browser ed è ottimo per l'intuizione. Il testo di riferimento è <i>Quantum Computation and Quantum Information</i> di Nielsen e Chuang.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h4>Il progetto</h4>
+      <p>Materiale didattico senza scopo di lucro. Codice ed esempi su <a href="https://github.com/jbrodo/quantistic-programming">GitHub</a>.</p>
+    </div>
+    <div>
+      <h4>Licenze</h4>
+      <p>Font <a href="https://github.com/rsms/inter">Inter</a> e <a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk</a> sotto SIL Open Font License 1.1. Animazioni con <a href="https://animejs.com">anime.js</a> 4.5.0, licenza MIT. Tutti i file sono ospitati insieme alla pagina.</p>
+    </div>
+    <div>
+      <h4>Privacy e cookie</h4>
+      <p>Questa pagina non usa cookie, non traccia i visitatori e non carica risorse da altri siti.</p>
+      <button id="privacyOpen" style="margin-top:6px">Informativa e preferenze</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="privacy" aria-labelledby="privTitle">
+  <h3 id="privTitle">Privacy e cookie</h3>
+  <p>Questa pagina non installa cookie né strumenti di tracciamento e non raccoglie dati personali. Font e librerie sono serviti dallo stesso sito della pagina, quindi il tuo indirizzo IP non viene inviato a terzi come Google Fonts o CDN.</p>
+  <p>Il sito che ospita la pagina può registrare i log tecnici del server (per esempio indirizzo IP e orario) per motivi di sicurezza: valgono l'informativa e le condizioni di quell'hosting.</p>
+  <div id="optList"></div>
+  <p class="note" id="optNone">Non ci sono servizi opzionali che richiedono il tuo consenso. Se in futuro se ne aggiungeranno (per esempio statistiche di visita), verranno elencati qui, disattivati finché non li accetti.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="privacySave" class="main">Chiudi</button></div>
+</dialog>
+
+<div class="consent" id="consent" hidden role="dialog" aria-labelledby="cTitle">
+  <b id="cTitle">Cookie e servizi opzionali</b>
+  <p class="note" style="margin:6px 0 12px">Usiamo solo ciò che serve al funzionamento della pagina. I servizi opzionali restano disattivati finché non scegli.</p>
+  <div class="row"><button id="cRej">Rifiuta</button><button id="cPref">Preferenze</button><button class="main" id="cAcc">Accetta tutti</button></div>
+</div>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script>
+{
+const A = window.anime || null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D = ms => RM ? 1 : ms;
+const $ = id => document.getElementById(id);
+const pct = x => (Math.round(x * 1000) / 10).toLocaleString('it-IT') + '%';
+// animate helper: falls back to an instant change without anime.js
+function tween(obj, to, ms, onUpdate, onComplete, ease) {
+  if (!A) { Object.assign(obj, to); onUpdate && onUpdate(); onComplete && onComplete(); return; }
+  A.animate(obj, Object.assign({}, to, { duration: D(ms), ease: ease || 'inOutQuad', onUpdate: () => onUpdate && onUpdate(), onComplete: () => onComplete && onComplete() }));
+}
+
+/* ---------- lessons index ---------- */
+const lessons = [
+  ['lezione-1', 'Il qubit', 'Sfera di Bloch e misura'],
+  ['lezione-2', 'I gate', 'Rotazioni e circuiti'],
+  ['lezione-3', 'Entanglement', 'Lo stato di Bell'],
+  ['lezione-4', 'Interferenza', "L'algoritmo di Grover"],
+  ['lezione-5', 'Hardware reale', 'Rumore, cloud, servizi'],
+  ['lezione-6', 'Il primo programma', 'Qiskit ed esempi']
+];
+$('toc').innerHTML = lessons.map((l, i) => `<li><a href="#${l[0]}">${i + 1}. ${l[1]}<small>${l[2]}</small></a></li>`).join('');
+$('nav').innerHTML = lessons.map((l, i) => `<a href="#${l[0]}">${i + 1}. ${l[1]}</a>`).join('');
+const navLinks = [...$('nav').querySelectorAll('a')];
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('section.lesson').forEach(s => secObs.observe(s));
+
+/* ---------- Bloch sphere ---------- */
+function Bloch(svg) {
+  const cx = 160, cy = 160, R = 118, az = -0.62, el = 0.32;
+  svg.setAttribute('viewBox', '0 0 320 320');
+  const P = (x, y, z) => {
+    const x1 = x * Math.cos(az) - y * Math.sin(az), y1 = x * Math.sin(az) + y * Math.cos(az);
+    return [cx + R * y1, cy - R * (z * Math.cos(el) - x1 * Math.sin(el)), x1];
+  };
+  const ring = f => { let fr = '', bk = '', pf = null, pb = null;
+    for (let i = 0; i <= 96; i++) { const t = i / 96 * 2 * Math.PI, p = P(...f(t)), front = p[2] >= 0;
+      if (front) { fr += (pf ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pf = 1; pb = null; }
+      else { bk += (pb ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pb = 1; pf = null; } }
+    return `<path class="sph" d="${fr}"/><path class="sph eqb" d="${bk}"/>`; };
+  const ax = (a, b) => { const p = P(...a), q = P(...b); return `<line class="ax" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; };
+  const lb = (v, t) => { const p = P(...v); return `<text class="lbl" x="${p[0]}" y="${p[1] + 5}" text-anchor="middle">${t}</text>`; };
+  svg.innerHTML = `<circle class="sph" cx="${cx}" cy="${cy}" r="${R}"/>` +
+    ring(t => [Math.cos(t), Math.sin(t), 0]) + ring(t => [0, Math.sin(t), Math.cos(t)]) +
+    ax([-1, 0, 0], [1, 0, 0]) + ax([0, -1, 0], [0, 1, 0]) + ax([0, 0, -1], [0, 0, 1]) +
+    lb([0, 0, 1.17], '|0⟩') + lb([0, 0, -1.2], '|1⟩') + lb([1.28, 0, 0], '|+⟩') + lb([0, 1.2, 0], '|+i⟩') +
+    `<polyline class="trail"/><line class="drop"/><line class="vec"/><circle class="head" r="7"/>`;
+  const vec = svg.querySelector('.vec'), head = svg.querySelector('.head'), drop = svg.querySelector('.drop'), trail = svg.querySelector('.trail');
+  let pts = [];
+  return {
+    v: [0, 0, 1],
+    set(v, keepTrail) {
+      this.v = v; const p = P(...v), q = P(v[0], v[1], 0);
+      vec.setAttribute('x1', cx); vec.setAttribute('y1', cy); vec.setAttribute('x2', p[0]); vec.setAttribute('y2', p[1]);
+      head.setAttribute('cx', p[0]); head.setAttribute('cy', p[1]);
+      drop.setAttribute('x1', p[0]); drop.setAttribute('y1', p[1]); drop.setAttribute('x2', q[0]); drop.setAttribute('y2', q[1]);
+      if (keepTrail) { pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); if (pts.length > 160) pts.shift(); } else pts = [];
+      trail.setAttribute('points', pts.join(' '));
+    }
+  };
+}
+const sph = (t, f) => [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)];
+const rot = (v, n, a) => { // Rodrigues
+  const c = Math.cos(a), s = Math.sin(a), d = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
+  const cr = [n[1] * v[2] - n[2] * v[1], n[2] * v[0] - n[0] * v[2], n[0] * v[1] - n[1] * v[0]];
+  return [0, 1, 2].map(i => v[i] * c + cr[i] * s + n[i] * d * (1 - c));
+};
+
+/* hero */
+const hero = Bloch($('heroBloch'));
+const hs = { t: 0 };
+const heroDraw = () => hero.set(sph(1.05 + 0.35 * Math.sin(hs.t * 2), hs.t), true);
+heroDraw();
+if (A && !RM) A.animate(hs, { t: Math.PI * 2, duration: 9000, ease: 'linear', loop: true, onUpdate: heroDraw });
+
+/* ---------- lesson 1: sphere + measure ---------- */
+const b1 = Bloch($('b1'));
+function upd1() {
+  const th = +$('th').value, ph = +$('ph').value, t = th * Math.PI / 180, f = ph * Math.PI / 180;
+  b1.set(sph(t, f));
+  $('thv').textContent = th + '°'; $('phv').textContent = ph + '°';
+  const a = Math.cos(t / 2), b = Math.sin(t / 2), p0 = a * a;
+  $('amp').textContent = `α = ${a.toFixed(2).replace('.', ',')}   β = ${b.toFixed(2).replace('.', ',')} · e^(i·${ph}°)`;
+  $('p0').textContent = pct(p0); $('p1').textContent = pct(1 - p0);
+  $('p0b').style.width = p0 * 100 + '%'; $('p1b').style.width = (1 - p0) * 100 + '%';
+  $('mstate').textContent = `Stato attuale: P(0) = ${pct(p0)}`;
+  return p0;
+}
+$('th').addEventListener('input', upd1); $('ph').addEventListener('input', upd1); upd1();
+
+const grid = $('mgrid');
+grid.innerHTML = Array.from({ length: 100 }, () => '<span></span>').join('');
+const cells = [...grid.children];
+$('mrun').addEventListener('click', () => {
+  const p0 = upd1(); let n0 = 0;
+  cells.forEach(c => { const z = Math.random() < p0; if (z) n0++; c.className = z ? 'z' : 'u'; c.textContent = z ? '0' : '1'; });
+  if (A) A.animate(cells, { scale: { from: 0, to: 1 }, opacity: { from: 0, to: 1 }, delay: A.stagger(RM ? 0 : 12), duration: D(260), ease: 'outBack' });
+  const c = { a: +$('m0').textContent, b: +$('m1').textContent };
+  tween(c, { a: n0, b: 100 - n0 }, 1300, () => {
+    $('m0').textContent = Math.round(c.a); $('m1').textContent = Math.round(c.b);
+    $('m0b').style.width = c.a + '%'; $('m1b').style.width = c.b + '%';
+  });
+});
+
+/* ---------- lesson 2: gates ---------- */
+const b2 = Bloch($('b2')); b2.set([0, 0, 1]);
+const r2 = Math.SQRT1_2;
+const gates = { X: [[1, 0, 0], Math.PI], Y: [[0, 1, 0], Math.PI], Z: [[0, 0, 1], Math.PI], H: [[r2, 0, r2], Math.PI], S: [[0, 0, 1], Math.PI / 2] };
+const named = [[[0, 0, 1], '|0⟩'], [[0, 0, -1], '|1⟩'], [[1, 0, 0], '|+⟩'], [[-1, 0, 0], '|−⟩'], [[0, 1, 0], '|+i⟩'], [[0, -1, 0], '|−i⟩']];
+const gbtn = [...document.querySelectorAll('[data-g]')];
+let hist = [];
+function gname(v) { for (const [w, n] of named) if (Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 1e-6) return n;
+  return `(${v.map(x => x.toFixed(2)).join('; ')})`; }
+function renderHist() {
+  $('ghist').innerHTML = hist.length ? hist.map(g => `<span>${g}</span>`).join('') : '<span class="note" style="background:none;padding:4px 0">Nessun gate: il qubit parte da |0⟩.</span>';
+  if (A && hist.length) A.animate($('ghist').lastElementChild, { scale: { from: 0.4, to: 1 }, opacity: { from: 0, to: 1 }, duration: D(300), ease: 'outBack' });
+}
+renderHist();
+gbtn.forEach(b => b.addEventListener('click', () => {
+  const [n, ang] = gates[b.dataset.g], v0 = b2.v.slice(), s = { a: 0 };
+  gbtn.forEach(x => x.disabled = true);
+  hist.push(b.dataset.g); renderHist();
+  tween(s, { a: ang }, 900, () => b2.set(rot(v0, n, s.a), true), () => {
+    const v = rot(v0, n, ang).map(x => Math.abs(x) < 1e-9 ? 0 : x); b2.set(v, true);
+    $('gstate').textContent = gname(v); gbtn.forEach(x => x.disabled = false);
+  });
+}));
+$('greset').addEventListener('click', () => { hist = []; renderHist(); b2.set([0, 0, 1]); $('gstate').textContent = '|0⟩'; });
+
+/* ---------- lesson 3: Bell ---------- */
+$('bell').innerHTML = `
+  <text x="14" y="56">q0</text><text x="14" y="126">q1</text>
+  <line class="w" x1="50" y1="50" x2="420" y2="50"/><line class="w" x1="50" y1="120" x2="420" y2="120"/>
+  <rect class="g" x="110" y="30" width="40" height="40" rx="6"/><text x="130" y="56" text-anchor="middle">H</text>
+  <g id="cx"><line class="w" x1="240" y1="50" x2="240" y2="134" style="stroke:var(--blue);stroke-width:2"/><circle cx="240" cy="50" r="7" style="fill:var(--blue)"/>
+  <circle cx="240" cy="120" r="15" class="g"/><line x1="225" y1="120" x2="255" y2="120" style="stroke:var(--blue);stroke-width:2"/></g>
+  <rect class="g" x="320" y="32" width="44" height="36" rx="6"/><path d="M328 60a14 14 0 0 1 28 0M342 60l9-14" style="fill:none;stroke:var(--blue);stroke-width:2"/>
+  <rect class="g" x="320" y="102" width="44" height="36" rx="6"/><path d="M328 130a14 14 0 0 1 28 0M342 130l9-14" style="fill:none;stroke:var(--blue);stroke-width:2"/>
+  <text id="o0" x="460" y="56" text-anchor="middle">?</text><text id="o1" x="460" y="126" text-anchor="middle">?</text>
+  <circle class="pulse" id="pu0" cx="50" cy="50" r="7" opacity="0"/><circle class="pulse" id="pu1" cx="50" cy="120" r="7" opacity="0"/>`;
+$('bnocx').addEventListener('change', e => $('cx').classList.toggle('dim', e.target.checked));
+$('brun').addEventListener('click', () => {
+  const nocx = $('bnocx').checked, shots = Array.from({ length: 20 }, () => { const a = Math.random() < 0.5 ? 1 : 0; return [a, nocx ? 0 : a]; });
+  $('brun').disabled = true;
+  const show = () => {
+    const last = shots.at(-1); $('o0').textContent = last[0]; $('o1').textContent = last[1];
+    $('bpairs').innerHTML = shots.map(s => `<span class="${s[0] === s[1] ? 'same' : 'diff'}">${s[0]}${s[1]}</span>`).join('');
+    if (A) A.animate($('bpairs').children, { translateY: { from: -14, to: 0 }, opacity: { from: 0, to: 1 }, delay: A.stagger(RM ? 0 : 45), duration: D(320), ease: 'outQuad' });
+    const same = shots.filter(s => s[0] === s[1]).length;
+    $('bsum').textContent = `Risultati uguali in ${same} shot su 20. ` + (nocx ? 'Senza CNOT q1 resta 0 e q0 è casuale: nessuna correlazione.' : 'Con il CNOT escono solo 00 e 11.');
+    $('brun').disabled = false;
+  };
+  if (!A || RM) { show(); return; }
+  A.animate(['#pu0', '#pu1'], { cx: { from: 50, to: 420 }, opacity: [{ to: 1, duration: 100 }, { to: 1, duration: 1000 }, { to: 0, duration: 150 }], duration: 1250, ease: 'inOutSine', onComplete: show });
+});
+
+/* ---------- lesson 4: Grover ---------- */
+const N = 8, labels = Array.from({ length: N }, (_, i) => i.toString(2).padStart(3, '0'));
+let marked = 5, it = 0;
+const amp = {}; const reset4 = () => { labels.forEach((_, i) => amp['a' + i] = 1 / Math.sqrt(N)); it = 0; };
+reset4();
+$('amps').insertAdjacentHTML('beforeend', labels.map((l, i) => `<button aria-label="Cerca ${l}" data-i="${i}"><i></i></button>`).join(''));
+const bars = [...$('amps').querySelectorAll('button')];
+function draw4() {
+  const H = $('amps').clientHeight / 2 * 0.95;
+  bars.forEach((b, i) => { const a = amp['a' + i], h = Math.abs(a) * H, s = b.firstChild.style;
+    s.height = h + 'px'; if (a >= 0) { s.bottom = '50%'; s.top = ''; } else { s.top = '50%'; s.bottom = ''; }
+    b.classList.toggle('mk', i === marked); });
+  $('ticks').innerHTML = labels.map((l, i) => `<span class="${i === marked ? 'mk' : ''}">${l}</span>`).join('');
+  $('gmk').textContent = labels[marked]; $('gp').textContent = pct(amp['a' + marked] ** 2); $('git').textContent = 'iterazioni: ' + it;
+}
+const ro4 = new ResizeObserver(draw4); ro4.observe($('amps'));
+const gb = ['gor', 'gdi', 'gstep', 'grs'].map($);
+const lock = on => gb.forEach(b => b.disabled = on);
+function oracle(done) { const t = {}; t['a' + marked] = -amp['a' + marked]; tween(amp, t, 700, draw4, done); }
+function diffuse(done) {
+  const m = labels.reduce((s, _, i) => s + amp['a' + i], 0) / N, H = $('amps').clientHeight / 2 * 0.95, ml = $('mean');
+  ml.style.top = ($('amps').clientHeight / 2 - m * H) + 'px';
+  const t = {}; labels.forEach((_, i) => t['a' + i] = 2 * m - amp['a' + i]);
+  const fin = () => { if (A) A.animate(ml, { opacity: 0, duration: D(400) }); else ml.style.opacity = 0; done && done(); };
+  if (A) A.animate(ml, { opacity: 1, duration: D(300), onComplete: () => tween(amp, t, 900, draw4, fin) });
+  else { Object.assign(amp, t); draw4(); fin(); }
+}
+let half = false;
+$('gor').addEventListener('click', () => { lock(true); oracle(() => { half = true; lock(false); }); });
+$('gdi').addEventListener('click', () => { lock(true); diffuse(() => { if (half) it++; half = false; draw4(); lock(false); }); });
+$('gstep').addEventListener('click', () => { lock(true); oracle(() => diffuse(() => { it++; half = false; draw4(); lock(false); })); });
+$('grs').addEventListener('click', () => { const t = {}; labels.forEach((_, i) => t['a' + i] = 1 / Math.sqrt(N)); it = 0; half = false; lock(true); tween(amp, t, 600, draw4, () => { draw4(); lock(false); }); });
+bars.forEach(b => b.addEventListener('click', () => { marked = +b.dataset.i; reset4(); half = false; draw4(); }));
+
+/* ---------- lesson 5: noise ---------- */
+const outs = ['00', '01', '10', '11'];
+$('nrows').innerHTML = outs.map(o => `<div class="prob"><span class="ket">${o}</span><div class="bar"><i class="${o === '01' || o === '10' ? 'one' : ''}"></i></div><span>0%</span></div>`).join('');
+const nb = [...$('nrows').querySelectorAll('i')], nt = [...$('nrows').querySelectorAll('.prob > span:last-child')];
+function noise() {
+  const p = $('nz').value / 100, v = [(1 - p) / 2, p / 2, p / 2, (1 - p) / 2];
+  $('nzv').textContent = $('nz').value + '%';
+  v.forEach((x, i) => { nt[i].textContent = pct(x); });
+  if (A) A.animate(nb, { width: (_, i) => v[i] * 100 + '%', duration: D(450), ease: 'outQuad' });
+  else nb.forEach((b, i) => b.style.width = v[i] * 100 + '%');
+}
+$('nz').addEventListener('input', noise); noise();
+
+/* pipeline */
+const steps = [
+  ['Scrivi il circuito', 'Python e un SDK come Qiskit'], ['Simula in locale', 'Gratis, risultato ideale'],
+  ['Transpila', 'Gate nativi e collegamenti del chip'], ['Invia il job', 'Al servizio cloud, con N shot'],
+  ['Coda', 'Da minuti a ore'], ['Esecuzione', 'Il QPU ripete il circuito', 'qpu'], ['Conteggi', 'Es. 00: 489, 11: 497, 01: 8, 10: 6']
+];
+$('pipe').innerHTML = steps.map(s => `<li class="${s[2] || ''}"><b>${s[0]}</b><small>${s[1]}</small></li>`).join('');
+const li = [...$('pipe').children];
+$('prun').addEventListener('click', () => {
+  li.forEach(l => l.classList.remove('on')); $('prun').disabled = true;
+  const end = () => { $('pstat').textContent = 'Job completato: conteggi pronti.'; $('prun').disabled = false; };
+  if (!A || RM) { li.forEach(l => l.classList.add('on')); end(); return; }
+  const tl = A.createTimeline({ onComplete: end });
+  li.forEach((l, i) => tl.add(l, { scale: { from: 1.07, to: 1 }, duration: i === 4 ? 1100 : 550, ease: 'outQuad',
+    onBegin: () => { l.classList.add('on'); $('pstat').textContent = steps[i][0] + '…'; } }));
+});
+
+/* services */
+const svc = [
+  ['IBM Quantum', 'Gratis', 'Piano Open: fino a 10 minuti di processore ogni 28 giorni su chip con oltre 100 qubit. A consumo da 96 $ al minuto.', 'https://quantum.cloud.ibm.com/docs/guides/plans-overview'],
+  ['Amazon Braket', 'da 1,75 $', 'Per 1.000 shot su IQM Garnet: 0,30 $ a task più un prezzo a shot. Offre ioni (IonQ, AQT), superconduttori (IQM, Rigetti) e atomi neutri (QuEra).', 'https://aws.amazon.com/braket/pricing/'],
+  ['Azure Quantum', 'A consumo', 'Processori IonQ, Quantinuum, Pasqal e Rigetti, con simulatori IonQ e Rigetti gratuiti. Programmabile anche in Q#.', 'https://learn.microsoft.com/azure/quantum/pricing']
+];
+$('svc').innerHTML = svc.map(s => `<article><h4>${s[0]}</h4><div class="big">${s[1]}</div><p>${s[2]} <a href="${s[3]}">Prezzi</a></p></article>`).join('');
+
+/* ---------- lesson 6: code + examples ---------- */
+const code = `from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+from qiskit.transpiler import generate_preset_pass_manager
+from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2 as Sampler
+
+# Circuito: H sul qubit 0, CNOT 0 -> 1, misura
+qc = QuantumCircuit(2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure_all()
+
+# Simulatore locale: circa 50% 00 e 50% 11
+sim = StatevectorSampler().run([qc], shots=1000).result()
+print("Simulatore:", sim[0].data.meas.get_counts())
+
+# Processore IBM reale (credenziali da quantum.cloud.ibm.com)
+service = QiskitRuntimeService(channel="ibm_quantum_platform",
+                               token="LA_TUA_API_KEY", instance="LA_TUA_INSTANCE")
+backend = service.least_busy(operational=True, simulator=False)
+pm = generate_preset_pass_manager(backend=backend, optimization_level=1)
+job = Sampler(mode=backend).run([pm.run(qc)], shots=1000)
+print("Hardware:", job.result()[0].data.meas.get_counts())`;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+$('code').innerHTML = code.split('\n').map(l => l.trim().startsWith('#') ? `<span class="c">${esc(l)}</span>` : esc(l)).join('\n');
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(code); $('copy').textContent = 'Copiato'; }
+  catch (e) { $('copy').textContent = 'Seleziona e copia'; }
+  setTimeout(() => $('copy').textContent = 'Copia', 1800);
+});
+const repo = 'https://github.com/jbrodo/quantistic-programming/blob/main/esempi/';
+const ex = [
+  ['01_stato_bell.py', 'Lezione 3: sovrapposizione ed entanglement su 2 qubit'],
+  ['02_ghz.py', 'Lezione 3: entanglement su N qubit'],
+  ['03_teletrasporto.py', 'Lezione 3: teletrasporto di uno stato con una coppia di Bell'],
+  ['04_grover.py', 'Lezione 4: ricerca di Grover su 3 qubit'],
+  ['05_vqe.py', 'Lezione 5: VQE, energia della molecola H2 con un ottimizzatore classico'],
+  ['06_esegui_su_ibm.py', 'Lezione 6: lo stato di Bell su un vero processore IBM'],
+  ['07_braket_locale.py', 'Lezione 6: lo stesso circuito con Amazon Braket']
+];
+$('ex').innerHTML = ex.map(e => `<li><a href="${repo}${e[0]}"><code>${e[0]}</code></a><span>${e[1]}</span></li>`).join('');
+
+/* ---------- entrance animations ---------- */
+if (A && !RM) {
+  const tops = [...document.querySelectorAll('.topic, section.lesson h2, section.lesson .intro')];
+  tops.forEach(t => t.style.opacity = 0);
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    A.animate(e.target, { opacity: { from: 0, to: 1 }, translateY: { from: 28, to: 0 }, duration: 750, ease: 'outQuad' });
+  }), { rootMargin: '0px 0px -8% 0px' });
+  tops.forEach(t => io.observe(t));
+}
+
+/* ---------- privacy and consent ----------
+   OPTIONAL lists services that need consent (e.g. analytics). Empty = no banner is shown,
+   because the page sets no cookies. To add one: push {id, name, purpose, load: () => {...}}.
+   Its load() runs only after the visitor accepts it. */
+const OPTIONAL = [];
+const KEY = 'consenso-v1';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+const save = c => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ data: new Date().toISOString() }, c))); } catch (e) {} };
+const apply = c => OPTIONAL.forEach(s => { if (c && c[s.id]) s.load(); });
+$('optNone').hidden = OPTIONAL.length > 0;
+$('optList').innerHTML = OPTIONAL.map(s => `<label class="sw"><input type="checkbox" id="opt-${s.id}"><span><b>${s.name}</b><br><span class="note">${s.purpose}</span></span></label>`).join('');
+const choice = read();
+if (OPTIONAL.length && !choice) $('consent').hidden = false; else apply(choice);
+const decide = all => { const c = {}; OPTIONAL.forEach(s => c[s.id] = all); save(c); $('consent').hidden = true; apply(c); };
+$('cAcc').addEventListener('click', () => decide(true));
+$('cRej').addEventListener('click', () => decide(false));
+const openPriv = () => { const c = read() || {}; OPTIONAL.forEach(s => $('opt-' + s.id).checked = !!c[s.id]); $('privacySave').textContent = OPTIONAL.length ? 'Salva preferenze' : 'Chiudi'; $('privacy').showModal(); };
+$('cPref').addEventListener('click', openPriv);
+$('privacyOpen').addEventListener('click', openPriv);
+$('privacySave').addEventListener('click', () => {
+  if (OPTIONAL.length) { const c = {}; OPTIONAL.forEach(s => c[s.id] = $('opt-' + s.id).checked); save(c); $('consent').hidden = true; apply(c); }
+  $('privacy').close();
+});
+}
+</script>
+</body>
+</html>

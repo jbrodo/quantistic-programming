@@ -7,6 +7,24 @@ algoritmo ibrido e all'esecuzione su hardware IBM reale.
 Guida teorica di accompagnamento (concetti, framework, servizi cloud):
 [Programmare un processore quantistico](https://claude.ai/artifact/K24NiTScfdaMfwwfyA7ztC).
 
+## Corso interattivo
+
+La cartella `docs/` contiene una pagina divulgativa in sei lezioni (qubit, gate,
+entanglement, Grover, hardware reale, primo programma) con animazioni
+[anime.js](https://animejs.com). Per vederla in locale:
+
+```bash
+cd docs && python -m http.server 8000   # poi apri http://localhost:8000
+```
+
+Per pubblicarla con GitHub Pages: Settings → Pages → branch `main`, cartella `/docs`.
+
+Font (Inter, Space Grotesk, licenza SIL OFL 1.1) e anime.js (licenza MIT) sono
+inclusi nella cartella, con i file di licenza: la pagina non contatta siti esterni
+e non usa cookie. Se in futuro si aggiungono servizi opzionali (per esempio
+statistiche), vanno registrati nell'array `OPTIONAL` dello script: il banner
+di consenso compare solo allora e il servizio parte solo dopo l'accettazione.
+
 ## Installazione
 
 ```bash
