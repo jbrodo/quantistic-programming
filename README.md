@@ -22,8 +22,10 @@ Per pubblicarla con GitHub Pages: Settings → Pages → branch `main`, cartella
 Font (Inter, Space Grotesk, licenza SIL OFL 1.1) e anime.js (licenza MIT) sono
 inclusi nella cartella, con i file di licenza: la pagina non contatta siti esterni
 e non usa cookie. Se in futuro si aggiungono servizi opzionali (per esempio
-statistiche), vanno registrati nell'array `OPTIONAL` dello script: il banner
-di consenso compare solo allora e il servizio parte solo dopo l'accettazione.
+statistiche), vanno registrati in `docs/js/servizi-opzionali.js` e il loro host va
+aggiunto alla Content-Security-Policy in `docs/index.html`: il banner di consenso
+compare solo allora, il servizio parte solo dopo l'accettazione e la scelta scade
+dopo 6 mesi.
 
 ## Installazione
 
