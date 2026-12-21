@@ -71,3 +71,9 @@ pytest -q
 I test controllano sul simulatore che ogni esempio dia il risultato atteso
 (stato di Bell, teletrasporto fedele, Grover sopra l'85%, VQE entro 1 mHa dal valore esatto).
 L'esempio 6 non è coperto dai test perché richiede un account IBM.
+
+## Licenze
+
+- Codice (esempi, test, script della pagina): [MIT](LICENSE)
+- Testi della pagina in `docs/`: [CC BY-SA 4.0](docs/LICENSE-contenuti.md)
+- Font e anime.js: licenze originali incluse in `docs/fonts/` e `docs/vendor/`

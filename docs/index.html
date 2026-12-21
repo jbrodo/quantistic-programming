@@ -138,7 +138,7 @@ footer h4{margin:0 0 8px;color:#fff;font:600 17px "Space Grotesk",Inter,sans-ser
 footer button{color:#fff;border-color:rgba(255,255,255,.6)}
 dialog{max-width:560px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:22px}
 dialog::backdrop{background:rgba(5,8,25,.55)}
-dialog h3{margin-bottom:12px}
+dialog h3{margin-bottom:8px}dialog h4{margin:16px 0 4px;font:600 16px "Space Grotesk",Inter,sans-serif}dialog p{font-size:15px}dialog{max-height:calc(100vh - 32px);overflow:auto}
 .consent{position:fixed;padding-right:52px!important;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:20}
 .consent[hidden]{display:none}
 label.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
@@ -390,20 +390,32 @@ label.sw input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
     </div>
     <div>
       <h4>Licenze</h4>
-      <p>Font <a href="https://github.com/rsms/inter">Inter</a> e <a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk</a> sotto SIL Open Font License 1.1. Animazioni con <a href="https://animejs.com">anime.js</a> 4.5.0, licenza MIT. Tutti i file sono ospitati insieme alla pagina.</p>
+      <p>Testi della pagina sotto <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>, codice sotto licenza MIT. Font <a href="https://github.com/rsms/inter">Inter</a> e <a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk</a> sotto SIL Open Font License 1.1, animazioni con <a href="https://animejs.com">anime.js</a> 4.5.0 (MIT), ospitati insieme alla pagina.</p>
     </div>
     <div>
       <h4>Privacy e cookie</h4>
-      <p>Questa pagina non usa cookie, non traccia i visitatori e non carica risorse da altri siti.</p>
+      <p>Questa pagina non usa cookie, non traccia i visitatori e non carica risorse da altri siti. Il sito è ospitato da GitHub Pages.</p>
       <button id="privacyOpen" style="margin-top:6px">Informativa e preferenze</button>
     </div>
   </div>
 </footer>
 
 <dialog id="privacy" aria-labelledby="privTitle">
-  <h3 id="privTitle">Privacy e cookie</h3>
-  <p>Questa pagina non installa cookie né strumenti di tracciamento e non raccoglie dati personali. Font e librerie sono serviti dallo stesso sito della pagina, quindi il tuo indirizzo IP non viene inviato a terzi come Google Fonts o CDN.</p>
-  <p>Il sito che ospita la pagina può registrare i log tecnici del server (per esempio indirizzo IP e orario) per motivi di sicurezza: valgono l'informativa e le condizioni di quell'hosting.</p>
+  <h3 id="privTitle">Informativa privacy e cookie</h3>
+  <p class="note">Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR). Ultimo aggiornamento: 21 dicembre 2026.</p>
+  <h4>Titolare del trattamento</h4>
+  <p>Il maintainer del repository <a href="https://github.com/jbrodo">jbrodo</a> su GitHub, che pubblica questo materiale didattico senza scopo di lucro.</p>
+  <h4>Come contattare il titolare</h4>
+  <p>Apri una <a href="https://github.com/jbrodo/quantistic-programming/issues">issue nel repository</a>. Le issue sono pubbliche: non scriverci dati personali. Se la tua richiesta li contiene, apri una issue che chiede un canale privato e il titolare ti indicherà come procedere.</p>
+  <h4>Quali dati tratta la pagina</h4>
+  <p>Nessuno. La pagina non usa cookie, pixel o strumenti di analisi, non ha moduli e non carica risorse da altri siti: font e librerie sono serviti dallo stesso indirizzo della pagina. Il browser non trasmette l'indirizzo di questa pagina ai siti esterni che apri dai link.</p>
+  <h4>Hosting e log tecnici</h4>
+  <p>Il sito è ospitato da GitHub Pages, servizio di GitHub, Inc. (USA). Come dichiara <a href="https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub</a>, quando visiti un sito di GitHub Pages il tuo indirizzo IP viene registrato e conservato per motivi di sicurezza. Il titolare non ha accesso a questi log. Base giuridica: legittimo interesse alla sicurezza del servizio (art. 6.1.f GDPR). Tempi di conservazione, misure di sicurezza e trasferimenti fuori dall'UE, basati sulle clausole contrattuali standard e sull'EU-U.S. Data Privacy Framework, sono descritti nella <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">privacy policy di GitHub</a>.</p>
+  <h4>Memoria del browser</h4>
+  <p>Oggi la pagina non salva nulla nel tuo browser. Se in futuro si aggiungeranno servizi opzionali, verrà salvata solo la tua scelta sul consenso (in localStorage, per 6 mesi), che è uno strumento tecnico necessario.</p>
+  <h4>I tuoi diritti</h4>
+  <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione e portabilità dei dati e opporti al trattamento (artt. 15–22 GDPR). Per i log di GitHub rivolgiti anche a GitHub tramite la sua privacy policy. Puoi proporre reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+  <h4>Servizi opzionali</h4>
   <div id="optList"></div>
   <p class="note" id="optNone">Non ci sono servizi opzionali che richiedono il tuo consenso. Se in futuro se ne aggiungeranno (per esempio statistiche di visita), verranno elencati qui, disattivati finché non li accetti.</p>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="privacySave" class="main">Chiudi</button></div>
